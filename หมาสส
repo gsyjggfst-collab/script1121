@@ -1,0 +1,997 @@
+--[[
+=========================================================
+              JENTHAM BX HUB v5.0
+           CREATED BY JENTHAM BX
+           OFFICIAL JENTHAM BX PROJECT
+                    © 2026
+=========================================================
+]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local UserInputService = game:GetService("UserInputService")
+local StatsService = game:GetService("Stats")
+
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+--=========================================================
+-- CONFIGURATION
+--=========================================================
+
+local VERSION = "5.0"
+local CREATOR = "Jentham Bx"
+
+local Settings = {
+    FPSBoost = false,
+    LowGraphics = false,
+    FPSCounter = true,
+    Animations = true,
+    Sounds = true,
+    Notifications = true,
+    AutoOptimize = false,
+    DogMode = false,
+    RainbowMode = false,
+    CompactMode = false,
+}
+
+local Themes = {
+
+    Purple = {
+        Main = Color3.fromRGB(20,10,30),
+        Secondary = Color3.fromRGB(55,25,80),
+        Accent = Color3.fromRGB(200,100,255),
+    },
+
+    Blue = {
+        Main = Color3.fromRGB(10,20,35),
+        Secondary = Color3.fromRGB(25,60,100),
+        Accent = Color3.fromRGB(70,190,255),
+    },
+
+    Red = {
+        Main = Color3.fromRGB(35,10,10),
+        Secondary = Color3.fromRGB(100,25,25),
+        Accent = Color3.fromRGB(255,80,80),
+    },
+
+    Green = {
+        Main = Color3.fromRGB(10,30,20),
+        Secondary = Color3.fromRGB(25,90,50),
+        Accent = Color3.fromRGB(80,255,150),
+    },
+
+}
+
+local Theme = Themes.Purple
+
+--=========================================================
+-- GUI
+--=========================================================
+
+local Gui = Instance.new("ScreenGui")
+Gui.Name = "JenthamBxHub"
+Gui.ResetOnSpawn = false
+Gui.IgnoreGuiInset = true
+Gui.Parent = PlayerGui
+
+local Main = Instance.new("Frame")
+Main.Size = UDim2.fromOffset(720,460)
+Main.Position = UDim2.fromScale(.5,.5)
+Main.AnchorPoint = Vector2.new(.5,.5)
+Main.BackgroundColor3 = Theme.Main
+Main.BorderSizePixel = 0
+Main.Parent = Gui
+
+Instance.new("UICorner",Main).CornerRadius = UDim.new(0,18)
+
+local DragDetector = Instance.new("UIDragDetector")
+DragDetector.Parent = Main
+
+--=========================================================
+-- TOP BAR
+--=========================================================
+
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1,0,0,65)
+TopBar.BackgroundTransparency = 1
+TopBar.Parent = Main
+
+local Logo = Instance.new("TextLabel")
+Logo.Size = UDim2.fromOffset(55,55)
+Logo.Position = UDim2.fromOffset(8,5)
+Logo.BackgroundColor3 = Theme.Secondary
+Logo.Text = "JBX"
+Logo.TextColor3 = Theme.Accent
+Logo.TextSize = 20
+Logo.Font = Enum.Font.GothamBlack
+Logo.Parent = TopBar
+
+Instance.new("UICorner",Logo).CornerRadius = UDim.new(0,14)
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1,-200,0,30)
+Title.Position = UDim2.fromOffset(75,5)
+Title.BackgroundTransparency = 1
+Title.Text = "JENTHAM BX HUB"
+Title.TextColor3 = Theme.Accent
+Title.TextSize = 23
+Title.Font = Enum.Font.GothamBlack
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = TopBar
+
+local Subtitle = Instance.new("TextLabel")
+Subtitle.Size = UDim2.new(1,-200,0,22)
+Subtitle.Position = UDim2.fromOffset(75,35)
+Subtitle.BackgroundTransparency = 1
+Subtitle.Text = "Created by Jentham Bx • Official Project • v"..VERSION
+Subtitle.TextColor3 = Color3.fromRGB(170,170,170)
+Subtitle.TextSize = 12
+Subtitle.TextXAlignment = Enum.TextXAlignment.Left
+Subtitle.Parent = TopBar
+
+local Minimize = Instance.new("TextButton")
+Minimize.Size = UDim2.fromOffset(40,40)
+Minimize.Position = UDim2.new(1,-95,0,12)
+Minimize.Text = "-"
+Minimize.TextSize = 22
+Minimize.TextColor3 = Color3.new(1,1,1)
+Minimize.BackgroundColor3 = Theme.Secondary
+Minimize.Parent = TopBar
+
+Instance.new("UICorner",Minimize).CornerRadius = UDim.new(0,10)
+
+local Close = Instance.new("TextButton")
+Close.Size = UDim2.fromOffset(40,40)
+Close.Position = UDim2.new(1,-48,0,12)
+Close.Text = "X"
+Close.TextSize = 18
+Close.TextColor3 = Color3.new(1,1,1)
+Close.BackgroundColor3 = Color3.fromRGB(180,50,50)
+Close.Parent = TopBar
+
+Instance.new("UICorner",Close).CornerRadius = UDim.new(0,10)
+
+--=========================================================
+-- SIDEBAR
+--=========================================================
+
+local Sidebar = Instance.new("ScrollingFrame")
+Sidebar.Size = UDim2.fromOffset(160,370)
+Sidebar.Position = UDim2.fromOffset(10,75)
+Sidebar.BackgroundTransparency = 1
+Sidebar.BorderSizePixel = 0
+Sidebar.ScrollBarThickness = 3
+Sidebar.CanvasSize = UDim2.new(0,0,0,700)
+Sidebar.Parent = Main
+
+local SideLayout = Instance.new("UIListLayout")
+SideLayout.Padding = UDim.new(0,6)
+SideLayout.Parent = Sidebar
+
+--=========================================================
+-- CONTENT
+--=========================================================
+
+local Content = Instance.new("Frame")
+Content.Size = UDim2.new(1,-185,1,-80)
+Content.Position = UDim2.fromOffset(175,75)
+Content.BackgroundTransparency = 1
+Content.Parent = Main
+
+--=========================================================
+-- PAGE SYSTEM
+--=========================================================
+
+local Pages = {}
+
+local function CreatePage()
+
+    local Page = Instance.new("Frame")
+
+    Page.Size = UDim2.fromScale(1,1)
+    Page.BackgroundTransparency = 1
+    Page.Visible = false
+    Page.Parent = Content
+
+    table.insert(Pages,Page)
+
+    return Page
+
+end
+
+local function ShowPage(Page)
+
+    for _,P in ipairs(Pages) do
+        P.Visible = false
+    end
+
+    Page.Visible = true
+
+end
+
+--=========================================================
+-- TAB SYSTEM
+--=========================================================
+
+local function CreateTab(Text)
+
+    local Button = Instance.new("TextButton")
+
+    Button.Size = UDim2.new(1,-10,0,40)
+
+    Button.Text = Text
+    Button.TextColor3 = Color3.new(1,1,1)
+    Button.TextSize = 14
+
+    Button.BackgroundColor3 = Theme.Secondary
+
+    Button.Parent = Sidebar
+
+    Instance.new("UICorner",Button).CornerRadius = UDim.new(0,10)
+
+    return Button
+
+end
+
+--=========================================================
+-- DASHBOARD
+--=========================================================
+
+local Dashboard = CreatePage()
+
+local DashboardTitle = Instance.new("TextLabel")
+DashboardTitle.Size = UDim2.new(1,0,0,50)
+DashboardTitle.BackgroundTransparency = 1
+DashboardTitle.Text = "🏠 DASHBOARD"
+DashboardTitle.TextColor3 = Theme.Accent
+DashboardTitle.TextSize = 24
+DashboardTitle.Font = Enum.Font.GothamBlack
+DashboardTitle.Parent = Dashboard
+
+local DashboardInfo = Instance.new("TextLabel")
+DashboardInfo.Size = UDim2.new(1,-10,0,250)
+DashboardInfo.Position = UDim2.fromOffset(5,60)
+DashboardInfo.BackgroundTransparency = 1
+DashboardInfo.TextColor3 = Color3.new(1,1,1)
+DashboardInfo.TextSize = 16
+DashboardInfo.TextXAlignment = Enum.TextXAlignment.Left
+DashboardInfo.TextYAlignment = Enum.TextYAlignment.Top
+DashboardInfo.Parent = Dashboard
+
+--=========================================================
+-- PERFORMANCE
+--=========================================================
+
+local Performance = CreatePage()
+
+local PerformanceTitle = Instance.new("TextLabel")
+PerformanceTitle.Size = UDim2.new(1,0,0,40)
+PerformanceTitle.BackgroundTransparency = 1
+PerformanceTitle.Text = "⚡ PERFORMANCE CENTER"
+PerformanceTitle.TextColor3 = Theme.Accent
+PerformanceTitle.TextSize = 22
+PerformanceTitle.Font = Enum.Font.GothamBlack
+PerformanceTitle.Parent = Performance
+
+local function CreateActionButton(Page,Text,Y)
+
+    local Button = Instance.new("TextButton")
+
+    Button.Size = UDim2.new(1,-10,0,38)
+    Button.Position = UDim2.fromOffset(5,Y)
+
+    Button.Text = Text
+    Button.TextColor3 = Color3.new(1,1,1)
+    Button.TextSize = 14
+
+    Button.BackgroundColor3 = Theme.Secondary
+
+    Button.Parent = Page
+
+    Instance.new("UICorner",Button).CornerRadius = UDim.new(0,10)
+
+    return Button
+
+end
+
+local FPSBoostButton =
+    CreateActionButton(Performance,"⚡ FPS BOOST : OFF",50)
+
+local LowGraphicsButton =
+    CreateActionButton(Performance,"📉 LOW GRAPHICS : OFF",95)
+
+local ShadowsButton =
+    CreateActionButton(Performance,"🌑 SHADOWS : ON",140)
+
+local ParticlesButton =
+    CreateActionButton(Performance,"✨ PARTICLES : ON",185)
+
+local RestoreButton =
+    CreateActionButton(Performance,"🔄 RESTORE GRAPHICS",230)
+
+--=========================================================
+-- FPS SYSTEM
+--=========================================================
+
+local FPSLabel = Instance.new("TextLabel")
+
+FPSLabel.Size = UDim2.fromOffset(120,32)
+FPSLabel.Position = UDim2.fromOffset(10,10)
+
+FPSLabel.BackgroundColor3 = Color3.fromRGB(10,10,10)
+
+FPSLabel.TextColor3 = Color3.new(1,1,1)
+
+FPSLabel.Text = "FPS: 0"
+
+FPSLabel.Parent = Gui
+
+Instance.new("UICorner",FPSLabel).CornerRadius = UDim.new(0,8)
+
+local Frames = 0
+local FPS = 0
+local LastFPS = tick()
+
+RunService.RenderStepped:Connect(function()
+
+    Frames += 1
+
+    if tick()-LastFPS >= 1 then
+
+        FPS = Frames
+
+        FPSLabel.Text = "FPS: "..FPS
+
+        Frames = 0
+        LastFPS = tick()
+
+    end
+
+end)
+
+FPSBoostButton.MouseButton1Click:Connect(function()
+
+    Settings.FPSBoost = not Settings.FPSBoost
+
+    Lighting.GlobalShadows = not Settings.FPSBoost
+
+    if Settings.FPSBoost then
+
+        FPSBoostButton.Text = "⚡ FPS BOOST : ON"
+
+    else
+
+        FPSBoostButton.Text = "⚡ FPS BOOST : OFF"
+
+    end
+
+end)
+
+LowGraphicsButton.MouseButton1Click:Connect(function()
+
+    Settings.LowGraphics = not Settings.LowGraphics
+
+    for _,V in ipairs(workspace:GetDescendants()) do
+
+        if V:IsA("ParticleEmitter")
+        or V:IsA("Trail")
+        or V:IsA("Beam")
+        or V:IsA("Smoke")
+        or V:IsA("Fire")
+        or V:IsA("Sparkles") then
+
+            V.Enabled = not Settings.LowGraphics
+
+        end
+
+    end
+
+    if Settings.LowGraphics then
+
+        LowGraphicsButton.Text =
+            "📉 LOW GRAPHICS : ON"
+
+    else
+
+        LowGraphicsButton.Text =
+            "📉 LOW GRAPHICS : OFF"
+
+    end
+
+end)
+
+ShadowsButton.MouseButton1Click:Connect(function()
+
+    Lighting.GlobalShadows =
+        not Lighting.GlobalShadows
+
+    ShadowsButton.Text =
+        "🌑 SHADOWS : "..(
+            Lighting.GlobalShadows
+            and "ON"
+            or "OFF"
+        )
+
+end)
+
+ParticlesButton.MouseButton1Click:Connect(function()
+
+    for _,V in ipairs(workspace:GetDescendants()) do
+
+        if V:IsA("ParticleEmitter") then
+
+            V.Enabled = not V.Enabled
+
+        end
+
+    end
+
+end)
+
+RestoreButton.MouseButton1Click:Connect(function()
+
+    Lighting.GlobalShadows = true
+
+    for _,V in ipairs(workspace:GetDescendants()) do
+
+        if V:IsA("ParticleEmitter")
+        or V:IsA("Trail")
+        or V:IsA("Beam")
+        or V:IsA("Smoke")
+        or V:IsA("Fire")
+        or V:IsA("Sparkles") then
+
+            V.Enabled = true
+
+        end
+
+    end
+
+    Settings.FPSBoost = false
+    Settings.LowGraphics = false
+
+    FPSBoostButton.Text =
+        "⚡ FPS BOOST : OFF"
+
+    LowGraphicsButton.Text =
+        "📉 LOW GRAPHICS : OFF"
+
+end)
+
+--=========================================================
+-- VISUAL CENTER
+--=========================================================
+
+local Visual = CreatePage()
+
+local VisualTitle = Instance.new("TextLabel")
+VisualTitle.Size = UDim2.new(1,0,0,40)
+VisualTitle.BackgroundTransparency = 1
+VisualTitle.Text = "🎨 VISUAL STUDIO"
+VisualTitle.TextColor3 = Theme.Accent
+VisualTitle.TextSize = 22
+VisualTitle.Font = Enum.Font.GothamBlack
+VisualTitle.Parent = Visual
+
+local ThemeButton =
+    CreateActionButton(Visual,"🎨 CHANGE THEME",50)
+
+local RainbowButton =
+    CreateActionButton(Visual,"🌈 RAINBOW MODE : OFF",95)
+
+local AnimationButton =
+    CreateActionButton(Visual,"✨ ANIMATIONS : ON",140)
+
+local DogButton =
+    CreateActionButton(Visual,"🐶 DOG MODE : OFF",185)
+
+ThemeButton.MouseButton1Click:Connect(function()
+
+    Theme =
+        Themes.Blue
+
+    Main.BackgroundColor3 =
+        Theme.Main
+
+    Title.TextColor3 =
+        Theme.Accent
+
+    Logo.TextColor3 =
+        Theme.Accent
+
+    DashboardTitle.TextColor3 =
+        Theme.Accent
+
+    PerformanceTitle.TextColor3 =
+        Theme.Accent
+
+    VisualTitle.TextColor3 =
+        Theme.Accent
+
+end)
+
+AnimationButton.MouseButton1Click:Connect(function()
+
+    Settings.Animations =
+        not Settings.Animations
+
+    AnimationButton.Text =
+        "✨ ANIMATIONS : "..(
+            Settings.Animations
+            and "ON"
+            or "OFF"
+        )
+
+end)
+
+DogButton.MouseButton1Click:Connect(function()
+
+    Settings.DogMode =
+        not Settings.DogMode
+
+    DogButton.Text =
+        "🐶 DOG MODE : "..(
+            Settings.DogMode
+            and "ON"
+            or "OFF"
+        )
+
+end)
+
+RainbowButton.MouseButton1Click:Connect(function()
+
+    Settings.RainbowMode =
+        not Settings.RainbowMode
+
+    RainbowButton.Text =
+        "🌈 RAINBOW MODE : "..(
+            Settings.RainbowMode
+            and "ON"
+            or "OFF"
+        )
+
+end)
+
+--=========================================================
+-- PLAYER CENTER
+--=========================================================
+
+local PlayerPage = CreatePage()
+
+local PlayerInfo = Instance.new("TextLabel")
+
+PlayerInfo.Size = UDim2.new(1,-10,1,-10)
+PlayerInfo.Position = UDim2.fromOffset(5,5)
+
+PlayerInfo.BackgroundTransparency = 1
+
+PlayerInfo.TextColor3 = Color3.new(1,1,1)
+
+PlayerInfo.TextSize = 16
+
+PlayerInfo.TextXAlignment =
+    Enum.TextXAlignment.Left
+
+PlayerInfo.TextYAlignment =
+    Enum.TextYAlignment.Top
+
+PlayerInfo.Parent = PlayerPage
+
+--=========================================================
+-- TOOLS
+--=========================================================
+
+local Tools = CreatePage()
+
+local ResetButton =
+    CreateActionButton(Tools,"🔄 RESET CHARACTER",5)
+
+local CenterButton =
+    CreateActionButton(Tools,"🎯 CENTER UI",50)
+
+local HideButton =
+    CreateActionButton(Tools,"👻 HIDE UI",95)
+
+local ReopenButton =
+    CreateActionButton(Tools,"👁 SHOW UI",140)
+
+ResetButton.MouseButton1Click:Connect(function()
+
+    if Player.Character then
+
+        local Humanoid =
+            Player.Character:
+            FindFirstChildOfClass("Humanoid")
+
+        if Humanoid then
+
+            Humanoid.Health = 0
+
+        end
+
+    end
+
+end)
+
+CenterButton.MouseButton1Click:Connect(function()
+
+    Main.Position =
+        UDim2.fromScale(.5,.5)
+
+end)
+
+HideButton.MouseButton1Click:Connect(function()
+
+    Main.Visible = false
+
+end)
+
+ReopenButton.MouseButton1Click:Connect(function()
+
+    Main.Visible = true
+
+end)
+
+--=========================================================
+-- STATISTICS
+--=========================================================
+
+local Statistics = CreatePage()
+
+local StatsLabel = Instance.new("TextLabel")
+
+StatsLabel.Size = UDim2.new(1,-10,1,-10)
+
+StatsLabel.Position = UDim2.fromOffset(5,5)
+
+StatsLabel.BackgroundTransparency = 1
+
+StatsLabel.TextColor3 =
+    Color3.new(1,1,1)
+
+StatsLabel.TextSize = 16
+
+StatsLabel.TextXAlignment =
+    Enum.TextXAlignment.Left
+
+StatsLabel.TextYAlignment =
+    Enum.TextYAlignment.Top
+
+StatsLabel.Parent = Statistics
+
+--=========================================================
+-- SETTINGS
+--=========================================================
+
+local SettingsPage = CreatePage()
+
+local AutoOptimize =
+    CreateActionButton(
+        SettingsPage,
+        "🚀 AUTO OPTIMIZE : OFF",
+        5
+    )
+
+local SoundButton =
+    CreateActionButton(
+        SettingsPage,
+        "🔊 SOUNDS : ON",
+        50
+    )
+
+local NotificationButton =
+    CreateActionButton(
+        SettingsPage,
+        "🔔 NOTIFICATIONS : ON",
+        95
+    )
+
+local CompactButton =
+    CreateActionButton(
+        SettingsPage,
+        "📱 COMPACT MODE : OFF",
+        140
+    )
+
+local ResetSettings =
+    CreateActionButton(
+        SettingsPage,
+        "🔄 RESET SETTINGS",
+        185
+    )
+
+AutoOptimize.MouseButton1Click:Connect(function()
+
+    Settings.AutoOptimize =
+        not Settings.AutoOptimize
+
+    AutoOptimize.Text =
+        "🚀 AUTO OPTIMIZE : "..(
+            Settings.AutoOptimize
+            and "ON"
+            or "OFF"
+        )
+
+end)
+
+SoundButton.MouseButton1Click:Connect(function()
+
+    Settings.Sounds =
+        not Settings.Sounds
+
+    SoundButton.Text =
+        "🔊 SOUNDS : "..(
+            Settings.Sounds
+            and "ON"
+            or "OFF"
+        )
+
+end)
+
+NotificationButton.MouseButton1Click:Connect(function()
+
+    Settings.Notifications =
+        not Settings.Notifications
+
+    NotificationButton.Text =
+        "🔔 NOTIFICATIONS : "..(
+            Settings.Notifications
+            and "ON"
+            or "OFF"
+        )
+
+end)
+
+CompactButton.MouseButton1Click:Connect(function()
+
+    Settings.CompactMode =
+        not Settings.CompactMode
+
+    CompactButton.Text =
+        "📱 COMPACT MODE : "..(
+            Settings.CompactMode
+            and "ON"
+            or "OFF"
+        )
+
+end)
+
+ResetSettings.MouseButton1Click:Connect(function()
+
+    for Key,Value in pairs(Settings) do
+
+        if typeof(Value) == "boolean" then
+
+            Settings[Key] = false
+
+        end
+
+    end
+
+    Settings.Sounds = true
+    Settings.Notifications = true
+    Settings.Animations = true
+
+end)
+
+--=========================================================
+-- TABS
+--=========================================================
+
+local DashboardTab = CreateTab("🏠 Dashboard")
+local PerformanceTab = CreateTab("⚡ Performance")
+local VisualTab = CreateTab("🎨 Visual")
+local PlayerTab = CreateTab("👤 Player")
+local ToolsTab = CreateTab("🛠 Tools")
+local StatsTab = CreateTab("📊 Statistics")
+local SettingsTab = CreateTab("⚙ Settings")
+
+DashboardTab.MouseButton1Click:Connect(function()
+    ShowPage(Dashboard)
+end)
+
+PerformanceTab.MouseButton1Click:Connect(function()
+    ShowPage(Performance)
+end)
+
+VisualTab.MouseButton1Click:Connect(function()
+    ShowPage(Visual)
+end)
+
+PlayerTab.MouseButton1Click:Connect(function()
+    ShowPage(PlayerPage)
+end)
+
+ToolsTab.MouseButton1Click:Connect(function()
+    ShowPage(Tools)
+end)
+
+StatsTab.MouseButton1Click:Connect(function()
+    ShowPage(Statistics)
+end)
+
+SettingsTab.MouseButton1Click:Connect(function()
+    ShowPage(SettingsPage)
+end)
+
+--=========================================================
+-- MINIMIZE
+--=========================================================
+
+local Minimized = false
+
+Minimize.MouseButton1Click:Connect(function()
+
+    Minimized =
+        not Minimized
+
+    Sidebar.Visible =
+        not Minimized
+
+    Content.Visible =
+        not Minimized
+
+    if Minimized then
+
+        Main.Size =
+            UDim2.fromOffset(350,65)
+
+    else
+
+        Main.Size =
+            UDim2.fromOffset(720,460)
+
+    end
+
+end)
+
+--=========================================================
+-- CLOSE
+--=========================================================
+
+Close.MouseButton1Click:Connect(function()
+
+    Gui.Enabled = false
+
+end)
+
+--=========================================================
+-- LIVE SYSTEM
+--=========================================================
+
+local SessionStart = tick()
+
+RunService.RenderStepped:Connect(function()
+
+    local Character =
+        Player.Character
+
+    local Humanoid =
+        Character and
+        Character:FindFirstChildOfClass("Humanoid")
+
+    local Health =
+        Humanoid
+        and math.floor(Humanoid.Health)
+        or 0
+
+    local WalkSpeed =
+        Humanoid
+        and Humanoid.WalkSpeed
+        or 0
+
+    local JumpPower =
+        Humanoid
+        and Humanoid.JumpPower
+        or 0
+
+    local Session =
+        math.floor(
+            tick()-SessionStart
+        )
+
+    local Minutes =
+        math.floor(Session/60)
+
+    local Seconds =
+        Session%60
+
+    DashboardInfo.Text =
+        "👤 Player: "..Player.Name..
+        "\n📛 Display Name: "..Player.DisplayName..
+        "\n🆔 User ID: "..Player.UserId..
+        "\n❤️ Health: "..Health..
+        "\n🏃 WalkSpeed: "..WalkSpeed..
+        "\n🦘 JumpPower: "..JumpPower..
+        "\n⚡ FPS: "..FPS..
+        "\n👥 Players: "..#Players:GetPlayers()..
+        "\n⏱ Session: "..Minutes.."m "..Seconds.."s"
+
+    PlayerInfo.Text =
+        "👤 PLAYER CENTER\n\n"..
+        "Username: "..Player.Name..
+        "\nDisplay Name: "..Player.DisplayName..
+        "\nUser ID: "..Player.UserId..
+        "\nAccount Age: "..Player.AccountAge.." days\n\n"..
+        "❤️ Health: "..Health..
+        "\n🏃 WalkSpeed: "..WalkSpeed..
+        "\n🦘 JumpPower: "..JumpPower
+
+    StatsLabel.Text =
+        "📊 LIVE STATISTICS\n\n"..
+        "FPS: "..FPS..
+        "\nPing: "..math.floor(Player:GetNetworkPing()*1000).." ms"..
+        "\nPlayers: "..#Players:GetPlayers()..
+        "\nMemory: "..math.floor(StatsService:GetTotalMemoryUsageMb()).." MB"..
+        "\nSession: "..Minutes.."m "..Seconds.."s"
+
+end)
+
+--=========================================================
+-- RAINBOW EFFECT
+--=========================================================
+
+RunService.RenderStepped:Connect(function()
+
+    if Settings.RainbowMode then
+
+        local Hue =
+            (tick()%5)/5
+
+        local Color =
+            Color3.fromHSV(Hue,1,1)
+
+        Title.TextColor3 =
+            Color
+
+        Logo.TextColor3 =
+            Color
+
+    end
+
+end)
+
+--=========================================================
+-- BRANDING
+--=========================================================
+
+local Watermark = Instance.new("TextLabel")
+
+Watermark.Size =
+    UDim2.fromOffset(250,25)
+
+Watermark.Position =
+    UDim2.new(1,-260,1,-28)
+
+Watermark.BackgroundTransparency =
+    1
+
+Watermark.Text =
+    "Jentham Bx • Official • v"..VERSION
+
+Watermark.TextColor3 =
+    Color3.fromRGB(150,150,150)
+
+Watermark.TextSize =
+    11
+
+Watermark.TextXAlignment =
+    Enum.TextXAlignment.Right
+
+Watermark.Parent =
+    Main
+
+--=========================================================
+-- START
+--=========================================================
+
+ShowPage(Dashboard)
+
+print("====================================")
+print("       JENTHAM BX HUB v"..VERSION)
+print("       CREATED BY JENTHAM BX")
+print("       OFFICIAL PROJECT")
+print("====================================")
